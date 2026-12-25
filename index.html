@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>クリスマス リモコくじ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 冬の夜の深緑に、赤いくじ箱と生成りの紙。1カラム、スマホ幅が基準。 */
+:root{
+  color-scheme:dark;
+  --night:#0e3529; --night-2:#16483a; --paper:#fbf4e2; --ink:#23302b;
+  --box:#c33a2f; --gold:#ecc05a; --snow:#eef5f0;
+  --display:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--snow);font-family:var(--body);font-size:16px;line-height:1.75;
+  background-image:radial-gradient(circle at 12% 8%,rgba(236,192,90,.14) 0 2px,transparent 3px),radial-gradient(circle at 78% 4%,rgba(238,245,240,.22) 0 1.5px,transparent 2.5px),radial-gradient(circle at 44% 14%,rgba(238,245,240,.16) 0 1.5px,transparent 2.5px),radial-gradient(circle at 92% 22%,rgba(236,192,90,.16) 0 2px,transparent 3px);
+  background-size:340px 300px}
+main{max-width:480px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:24px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.head p{margin:0}
+.period{font-size:13px;letter-spacing:.08em;color:var(--gold);font-weight:700}
+h1{font-family:var(--display);font-size:38px;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+h1 span{color:var(--gold)}
+.lead{font-size:15px;color:rgba(238,245,240,.86)}
+
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:14px;font-weight:700}
+.field input{font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:2px solid rgba(238,245,240,.35);background:var(--night-2);color:var(--snow);width:100%}
+.field input::placeholder{color:rgba(238,245,240,.45)}
+.hint{font-size:13px;color:rgba(238,245,240,.7);margin:0}
+.err{font-size:14px;color:#ffd0c9;margin:0;min-height:1.6em}
+.plain-btn{font:inherit;font-weight:700;font-size:16px;padding:12px 18px;border-radius:10px;border:0;background:var(--gold);color:#3a2a00;cursor:pointer}
+.plain-btn[disabled]{opacity:.6;cursor:default}
+
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.kuji-box{appearance:none;border:0;cursor:pointer;font-family:var(--body);color:#fff;background:var(--box);width:min(100%,300px);padding:26px 16px 22px;border-radius:14px 14px 20px 20px;position:relative;box-shadow:0 8px 0 #8e241c,0 18px 30px rgba(0,0,0,.35);transition:transform .12s}
+.kuji-box::before{content:"";position:absolute;left:50%;top:-10px;width:86px;height:20px;transform:translateX(-50%);background:#3a120e;border-radius:10px;box-shadow:inset 0 -4px 0 rgba(255,255,255,.08)}
+.kuji-box::after{content:"";position:absolute;inset:10px;border:2px dashed rgba(236,192,90,.7);border-radius:8px 8px 14px 14px;pointer-events:none}
+.kuji-box b{display:block;font-family:var(--display);font-size:30px;letter-spacing:.12em;line-height:1.3}
+.kuji-box small{display:block;font-size:14px;font-weight:700;margin-top:4px;color:#ffe9b8}
+.kuji-box:active{transform:translateY(4px)}
+.kuji-box[disabled]{cursor:default}
+.kuji-box.shake{animation:shake .7s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg)}30%{transform:rotate(6deg)}45%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
+.count{font-size:13px;color:rgba(238,245,240,.7);margin:0}
+
+.ticket{background:var(--paper);color:var(--ink);border-radius:6px;padding:22px 20px 20px;box-shadow:0 10px 24px rgba(0,0,0,.3);border-top:10px solid var(--box)}
+.ticket.pop{animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:translateY(-18px) scale(.96)}to{transform:none}}
+.ticket .rank{font-family:var(--display);font-size:34px;line-height:1.2;margin:0 0 10px;color:var(--box)}
+.ticket .msg{margin:0 0 14px;font-size:16px;font-weight:500}
+.ticket dl{margin:0;padding-top:12px;border-top:1px dashed rgba(35,48,43,.35);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.ticket dt{font-weight:700;color:#7a5a14}
+.ticket dd{margin:0}
+.ticket.win{border-top-color:var(--gold);outline:3px solid var(--gold);outline-offset:4px}
+.ticket.win .rank{color:#9a6b00}
+.win-note{margin:14px 0 0;padding:14px;background:#fff;border-radius:8px;border:2px solid var(--gold);font-size:14px;display:flex;flex-direction:column;gap:10px}
+.win-note strong{font-size:16px}
+.win-note p{margin:0}
+.gift-link{display:block;text-align:center;font-weight:700;font-size:16px;padding:13px 14px;border-radius:10px;background:#1f6b4f;color:#fff;text-decoration:none}
+.mail{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px dashed rgba(35,48,43,.3)}
+.mail label{font-weight:700;font-size:13px}
+.mail .row{display:flex;gap:8px}
+.mail input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 10px;border:2px solid rgba(35,48,43,.35);border-radius:8px;background:#fff;color:var(--ink)}
+.mail button{font:inherit;font-weight:700;font-size:14px;padding:9px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;white-space:nowrap}
+.mail .state{font-size:13px;margin:0;min-height:1.4em}
+.sample{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+
+.rules{background:var(--night-2);border-radius:12px;padding:16px 18px}
+.rules h2{font-size:15px;margin:0 0 6px;color:var(--gold)}
+.rules ul{margin:0;padding-left:1.2em;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.ended{margin:0 0 8px;font-size:14px;font-weight:700;color:#ffe9b8}
+</style>
+</head>
+<body>
+<main>
+
+<header class="head">
+  <p class="period">2026年12月25日 → 12月28日</p>
+  <h1>クリスマス<br><span>リモコくじ</span></h1>
+  <p class="lead">入っているのは、いいことだけ。今年もおつかれさまでした。1枚どうぞ。</p>
+</header>
+
+<!-- 合言葉 -->
+<section class="field" id="gate" aria-label="合言葉">
+  <label for="pass">合言葉</label>
+  <input id="pass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Slackでお知らせした合言葉">
+  <button class="plain-btn" id="enter" type="button">くじ引き場に入る</button>
+  <p class="err" id="gate-err" role="alert"></p>
+</section>
+
+<!-- くじ引き -->
+<div id="hall" hidden style="display:flex;flex-direction:column;gap:24px">
+  <section class="field" aria-label="お名前">
+    <label for="player-name">お名前</label>
+    <input id="player-name" type="text" autocomplete="off" maxlength="40" placeholder="例：リモ田 リモ子">
+    <p class="hint">リモコ賞の抽選に使います。毎回おなじ名前で引いてください。</p>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="stage">
+    <button class="kuji-box" id="draw" type="button"><b>くじ</b><small id="draw-label">タップして引く</small></button>
+    <p class="count" id="count">くじは何度でも引けます</p>
+  </section>
+
+  <section class="ticket" id="ticket" aria-live="polite">
+    <span class="sample" id="sample" hidden>表示テスト（当選ではありません）</span>
+    <p class="rank" id="rank">まだ引いていません</p>
+    <p class="msg" id="msg">お名前を入れて、赤い箱をタップしてください。ここにくじが出てきます。</p>
+    <dl id="extra" hidden>
+      <dt>2027年のひとこと</dt><dd id="action"></dd>
+    </dl>
+    <div class="win-note" id="winnote" hidden>
+      <strong>リモコ賞に当選しました</strong>
+      <p id="gift-ready" hidden>スターバックスのギフトです。下のボタンから受け取ってください。</p>
+      <a class="gift-link" id="gift-link" href="#" target="_blank" rel="noopener" hidden>ギフトを受け取る</a>
+      <p id="gift-wait" hidden>スターバックスのギフトを、ミカさんからSlackでお届けします。少しお待ちください。</p>
+      <div class="mail" id="mail" hidden>
+        <label for="email">メールアドレス（念のため・任意）</label>
+        <div class="row">
+          <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="name@example.com">
+          <button id="send-email" type="button">登録する</button>
+        </div>
+        <p class="state" id="mail-state" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules">
+    <p class="ended" id="ended" hidden>リモコ賞は5名に達したため終了しました。くじは引き続き引けます。</p>
+    <h2>リモコ賞について</h2>
+    <ul>
+      <li>くじの中に、リモコ賞が5本だけ入っています。賞品はスターバックスのギフトです。</li>
+      <li>リモコ賞の抽選は1日1回です。同じ日に何度引いても結果は変わりません。日が変わるとまた抽選されます。</li>
+      <li>当選はお一人1回までです。5名に達したら、リモコ賞は終了します。</li>
+      <li>当選した端末で同じ名前のままもう一度引くと、ギフトの画面をまた開けます。</li>
+      <li>くじを引けるのは12月28日（月）23:59（日本時間）までです。</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+
+<script>
+// ---- 接続先（当選の判定と記録はサーバー側で行う） ----
+const API = "https://bpfzcuvemxwfbzipmsdy.supabase.co/rest/v1/rpc/";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJwZnpjdXZlbXh3ZmJ6aXBtc2R5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzc5ODAsImV4cCI6MjExMzc1Mzk4MH0.Qh2-9Ia_zOSQ7zlsfQoARpfZ_gETTZnk0F1l92a9Y8U";
+const TEST_NAME = "テスト当たり"; // 当選画面の表示確認用（サーバーには送らない）
+
+const RANKS = ["大吉","超大吉","きらきら大吉","ほっこり大吉","のびのび大吉","にこにこ大吉"];
+const MESSAGES = [
+  "あなたの丁寧な仕事を、ちゃんと見ている人がいます。来年はそれが言葉になって届きます。",
+  "今年がんばったことは、来年の自分を助けます。安心して年を越してください。",
+  "あなたの「大丈夫ですよ」に救われた人がいます。来年も、その声が誰かの力になります。",
+  "小さな工夫が、大きな信頼に育つ年になります。いつものやり方に自信を持ってください。",
+  "新しいことを始めるのにぴったりの年です。気になっていたこと、ひとつ試してみましょう。",
+  "あなたがいると、チームの空気がやわらぎます。来年もそのままでいてください。",
+  "探していた答えは、意外と近くで見つかります。まわりの人との雑談がヒントになります。",
+  "来年は「ありがとう」をたくさん受け取る年です。遠慮せず、全部受け取ってください。",
+  "こつこつ続けてきたことに、うれしい結果がついてきます。",
+  "あなたの得意なことが、誰かの「助かった」になります。出番が増える一年です。",
+  "いい出会いに恵まれます。画面の向こうにも、仲間はちゃんといます。",
+  "来年はよく笑う年になります。まずは年末年始、おいしいものを食べてください。",
+  "迷ったときは、わくわくするほうを選んで正解です。",
+  "あなたのひと言が、仕事を一歩前に進めます。思ったことは言葉にしてみてください。",
+  "去年の自分より、できることが確実に増えています。来年はそれを実感する年です。",
+  "いいタイミングで、いい知らせが届きます。",
+  "あなたが整えたものは、長く誰かの役に立ちます。",
+  "休むのが上手になる年です。よく休んだ分だけ、いい仕事ができます。"
+];
+const ACTIONS = [
+  "朝いちばんに、好きな飲みものを一杯。",
+  "「助かりました」を、いつもよりひとつ多く伝える。",
+  "気になっていた本を、最初の1ページだけ読む。",
+  "デスクのまわりに、好きな色をひとつ置く。",
+  "困ったら、早めに誰かに声をかける。",
+  "月にいちど、自分にごほうびの日をつくる。",
+  "いい仕事ができた日は、自分でちゃんとほめる。",
+  "行ったことのない道を、いちど歩いてみる。",
+  "「やってみます」を合言葉にする。",
+  "寝る前に、今日よかったことをひとつ思い出す。"
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+function norm(s){return s.normalize("NFKC").replace(/\s+/g,"").toLowerCase()}
+
+let pass = store.get("remoko-kuji-pass") || "";
+let device = store.get("remoko-kuji-device");
+if(!device){
+  device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+  store.set("remoko-kuji-device", device);
+}
+let draws = 0, lastMsg = -1, token = null;
+
+async function rpc(fn, body){
+  const res = await fetch(API+fn, {method:"POST", headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY}, body:JSON.stringify(body)});
+  if(!res.ok) throw new Error("http "+res.status);
+  return res.json();
+}
+
+// ---- 合言葉 ----
+function showGate(message){
+  $("gate").hidden = false; $("hall").hidden = true;
+  $("gate-err").textContent = message || "";
+}
+function showHall(status){
+  $("gate").hidden = true; $("hall").hidden = false;
+  const saved = store.get("remoko-kuji-name");
+  if(saved && !$("player-name").value) $("player-name").value = saved;
+  $("ended").hidden = status.prize_left !== false;
+  if(status.closed) showClosed();
+}
+async function tryEnter(candidate, quiet){
+  $("enter").disabled = true;
+  try{
+    const r = await rpc("kuji_check", {p_pass:candidate});
+    if(r.ok){ pass = candidate; store.set("remoko-kuji-pass", pass); showHall(r); }
+    else { store.del("remoko-kuji-pass"); showGate(quiet ? "" : "合言葉がちがいます。Slackのお知らせを確認してください。"); }
+  }catch(e){
+    showGate("通信できませんでした。電波のよいところで、もう一度お試しください。");
+  }
+  $("enter").disabled = false;
+}
+$("enter").addEventListener("click", () => {
+  const v = $("pass").value.trim();
+  if(!v){ $("gate-err").textContent = "合言葉を入れてください。"; return; }
+  tryEnter(v, false);
+});
+$("pass").addEventListener("keydown", e => { if(e.key === "Enter") $("enter").click(); });
+if(pass) tryEnter(pass, true);
+
+// ---- くじ ----
+function showClosed(){
+  $("draw").disabled = true; $("draw-label").textContent = "受付は終了しました";
+  $("player-name").disabled = true;
+  $("rank").textContent = "リモコくじは終了しました";
+  $("msg").textContent = "引いてくださったみなさん、ありがとうございました。どうぞよいお年をお迎えください。";
+  $("extra").hidden = true; $("winnote").hidden = true; $("sample").hidden = true;
+  $("ticket").classList.remove("win"); $("count").textContent = "";
+}
+function pick(list, avoid){ let i; do{ i = Math.floor(Math.random()*list.length) }while(list.length > 1 && i === avoid); return i }
+
+function reveal(r, isTest){
+  const win = isTest || r.won || r.already_won;
+  lastMsg = pick(MESSAGES, lastMsg);
+  $("rank").textContent = win ? "リモコ賞" : RANKS[pick(RANKS, -1)];
+  $("msg").textContent = MESSAGES[lastMsg];
+  $("action").textContent = ACTIONS[pick(ACTIONS, -1)];
+  $("extra").hidden = false;
+  $("sample").hidden = !isTest;
+  $("winnote").hidden = !win;
+  $("ticket").classList.toggle("win", win);
+  if(win){
+    const url = (!isTest && typeof r.gift_url === "string" && r.gift_url.startsWith("https://")) ? r.gift_url : null;
+    $("gift-ready").hidden = !url; $("gift-link").hidden = !url; $("gift-wait").hidden = !!url;
+    if(url) $("gift-link").href = url;
+    token = isTest ? null : r.token;
+    $("mail").hidden = isTest || !r.needs_email || !token;
+    $("mail-state").textContent = "";
+  }
+  if(!isTest) $("ended").hidden = r.prize_left !== false;
+  const t = $("ticket");
+  t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+  draws++;
+  $("count").textContent = draws + "枚目のくじです。何度でも引けます";
+  t.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+$("draw").addEventListener("click", async () => {
+  const raw = $("player-name").value;
+  if(!norm(raw)){ $("err").textContent = "お名前を入れてから引いてください。"; $("player-name").focus(); return; }
+  $("err").textContent = "";
+  store.set("remoko-kuji-name", raw.trim());
+  const btn = $("draw");
+  btn.disabled = true; btn.classList.add("shake");
+  const wait = new Promise(done => setTimeout(done, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 720));
+  try{
+    if(norm(raw) === norm(TEST_NAME)){ await wait; reveal({}, true); }
+    else{
+      const [r] = await Promise.all([rpc("kuji_draw", {p_pass:pass, p_name:raw.trim(), p_device:device}), wait]);
+      if(r.ok) reveal(r, false);
+      else if(r.error === "closed") showClosed();
+      else if(r.error === "bad_pass"){ store.del("remoko-kuji-pass"); showGate("合言葉をもう一度入れてください。"); }
+      else $("err").textContent = "お名前は40文字までで入れてください。";
+    }
+  }catch(e){
+    $("err").textContent = "通信できませんでした。もう一度引いてください。";
+  }
+  btn.classList.remove("shake");
+  if($("draw-label").textContent === "タップして引く") btn.disabled = false;
+});
+$("player-name").addEventListener("keydown", e => { if(e.key === "Enter") $("draw").click(); });
+
+// ---- 当選者のメールアドレス ----
+$("send-email").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if(!email){ $("mail-state").textContent = "メールアドレスを入れてください。"; return; }
+  $("send-email").disabled = true;
+  try{
+    const r = await rpc("kuji_claim", {p_pass:pass, p_token:token, p_email:email});
+    if(r.ok){ $("mail-state").textContent = "登録しました。ありがとうございます。"; $("email").disabled = true; return; }
+    $("mail-state").textContent = r.error === "bad_email" ? "メールアドレスの形を確認してください。" : "登録できませんでした。Slackでミカさんにお知らせください。";
+  }catch(e){
+    $("mail-state").textContent = "通信できませんでした。もう一度お試しください。";
+  }
+  $("send-email").disabled = false;
+});
+</script>
+</body>
+</html>
