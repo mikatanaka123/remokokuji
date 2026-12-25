@@ -125,7 +125,7 @@ h1 span{color:var(--gold)}
       <img class="peek" src="remoko.png" width="120" height="120" alt="">
       <button class="kuji-box" id="draw" type="button"><b>くじ</b><small id="draw-label">タップして引く</small></button>
     </div>
-    <p class="count" id="count">くじは何度でも引けます</p>
+    <p class="count" id="count">おみくじの言葉は何度でも引き直せます</p>
   </section>
 
   <section class="ticket" id="ticket" aria-live="polite">
@@ -153,14 +153,15 @@ h1 span{color:var(--gold)}
   </section>
 
   <section class="rules">
-    <p class="ended" id="ended" hidden>リモコ賞は5名に達したため終了しました。くじは引き続き引けます。</p>
+    <p class="ended" id="ended" hidden>リモコ賞は5本すべて出たため終了しました。おみくじは引き続き引けます。</p>
     <h2>リモコ賞について</h2>
     <ul>
-      <li>くじの中に、リモコ賞が5本だけ入っています。賞品はスターバックスのギフトです。</li>
-      <li>リモコ賞の抽選は1日1回です。同じ日に何度引いても結果は変わりません。日が変わるとまた抽選されます。</li>
-      <li>当選はお一人1回までです。5名に達したら、リモコ賞は終了します。</li>
-      <li>当選した端末で同じ名前のままもう一度引くと、ギフトの画面をまた開けます。</li>
-      <li>くじを引けるのは12月28日（月）23:59（日本時間）までです。</li>
+      <li>1日1回、リモコ賞（スタバのギフト🎁）が当たるチャンスがあります</li>
+      <li>当たらなくても、おみくじの言葉は何度でも引き直せます</li>
+      <li>リモコ賞は全部で5本。日が変わるとまたチャンスがあるので、毎回おなじ名前で引いてね</li>
+      <li>当選はお一人1回まで。5本出たら、リモコ賞は終了です</li>
+      <li>当選した端末で同じ名前のままもう一度引くと、ギフトの画面をまた開けます</li>
+      <li>引けるのは12月28日（月）23:59（日本時間）まで</li>
     </ul>
   </section>
 </div>
@@ -293,7 +294,7 @@ function reveal(r, isTest){
   const t = $("ticket");
   t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
   draws++;
-  $("count").textContent = draws + "枚目のくじです。何度でも引けます";
+  $("count").textContent = draws + "枚目です。何度でも引き直せます";
   t.scrollIntoView({block:"nearest", behavior:"smooth"});
 }
 
